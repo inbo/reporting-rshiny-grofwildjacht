@@ -1268,6 +1268,14 @@ mapFlandersServer <- function(
       }
     )
 
+    output$stats <- DT::renderDT({
+      req(summarySpaceData()$data)
+
+      browser()
+
+      DT::datatable(summarySpaceData()$data)
+    })
+
     output$downloadData <- downloadHandler(
       filename = function() {
         nameFile(
@@ -1601,7 +1609,7 @@ mapFlandersUI <- function(
           uiOutput(ns("mapTitle")),
           uiOutput(ns("spacePlotMessage")),
           withSpinner(leafletOutput(ns("spacePlot"))),
-          tags$div(align = "center", uiOutput(ns("stats"))),
+          tags$div(align = "center", DT::dataTableOutput(ns("stats"))),
           tags$br(),
           downloadButton(ns("download"), label = "Download figuur", class = "downloadButton"),
           downloadButton(ns("downloadData"), label = "Download data", class = "downloadButton")

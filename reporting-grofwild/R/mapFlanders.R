@@ -1042,7 +1042,7 @@ mapFlandersServer <- function(
       if (identical(event, last_spaceplot_click())) {
         # This should happen when we switch to a new species: in this case we do want to preserve the
         # originally selected values
-        if (is.null(results$selectedRegions)) {
+        if (is.null(results$selectedRegions) && type != "dash" && type != "wbe") {
           results$selectedRegions <- isolate(results$region_value)
           updateSelectizeInput(preSelected()$session, inputId = "region", selected = results$selectedRegions)
         }
@@ -1076,7 +1076,7 @@ mapFlandersServer <- function(
         # the region selection. This is not the cleanest way to do this, but it is cleaner than the previous way of
         # listening to the updates of this module in the parent module, and setting it there. This often caused race conditions
         # and was not clear in what values were now set.
-        if (type != "dash") { # verspreiding does not need to update on click
+        if (type != "dash" && type != "wbe") { # verspreiding and private page does not need to update on click
           updateSelectizeInput(preSelected()$session, inputId = "region", selected = results$selectedRegions)
         }
         last_spaceplot_click(event)

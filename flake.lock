@@ -2,11 +2,11 @@
   "nodes": {
     "nixpkgs": {
       "locked": {
-        "lastModified": 1791426274,
-        "narHash": "sha256-/hsaG8yWXZjTs6WJS2xnerd9VKBgJ8jN8e5ELHLt+bs=",
-        "rev": "7c8764b7c7b09b34f632464276218ef9090eaa11",
+        "lastModified": 1796098639,
+        "narHash": "sha256-DsBQeSnGpnsa21R1qpsYawMA/PGbRDlV4y7VXYTH5xs=",
+        "rev": "8c5f4a7eea85fbc561588082cbc4da65305f3cda",
         "type": "tarball",
-        "url": "https://releases.nixos.org/nixos/26.05/nixos-26.05.11576.7c8764b7c7b0/nixexprs.tar.xz"
+        "url": "https://releases.nixos.org/nixos/26.05/nixos-26.05.15522.8c5f4a7eea85/nixexprs.tar.xz"
       },
       "original": {
         "type": "tarball",
@@ -15,11 +15,11 @@
     },
     "rUtils": {
       "locked": {
-        "lastModified": 1790260913,
-        "narHash": "sha256-4L5Edn27VAfxKBbaosohjEuYwjVJLmMXXUsfEKrwVF0=",
+        "lastModified": 1795782683,
+        "narHash": "sha256-u5GRxRcIDvVCIdDQYItSzzi70zAo+5PcZhe94tbea+M=",
         "ref": "refs/heads/main",
-        "rev": "8c8fe6381ece4d8bf2e2d79b626832ef74fe275f",
-        "revCount": 63,
+        "rev": "912eca5794f5d294e5034fd118110930aba73261",
+        "revCount": 94,
         "type": "git",
         "url": "https://scm.openanalytics.eu/git/oa-r-utils-nix.git"
       },

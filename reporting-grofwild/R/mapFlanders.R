@@ -848,22 +848,33 @@ mapFlandersServer <- function(
       )
     })
 
-    # Define text to be shown in the pop-ups
-    textPopup <- reactive({
-      if (type %in% c("wbe", "empty")) {
-        return(NULL)
+    r_variable_groups <- reactive({
+      req(!is.null(bronMap()))
+
+      if (is.null(input$groupVariable)) {
+        availableGroups <- bronMap()[bronMap() %in% colnames(summarySpaceData()$data)]
+        names(availableGroups) <- sapply(availableGroups, function(x) strsplit(x, split = "\\.")[[1]][1])
+      } else {
+        availableGroups <- unique(geoData()[[input$groupVariable]])
+        availableGroups <- as.character(availableGroups[availableGroups %in% colnames(summarySpaceData()$data)])
+        if (input$groupVariable == "dataSource") {
+          availableGroups <- availableGroups[availableGroups %in% bronMap()]
+        }
       }
 
-      validate(need(summarySpaceData()$data, "Geen data beschikbaar"))
+      if (!is.null(input$groupVariable) && input$groupVariable == "schadeCode") {
+        metaSchade <- unlist(loadMetaSchade()$codes)
+        availableGroups <- metaSchade[metaSchade %in% availableGroups]
+        names(availableGroups) <- sapply(names(availableGroups), function(x) strsplit(x, split = "\\.")[[1]][2])
+      } else {
+        names(availableGroups) <- sapply(availableGroups, function(x) strsplit(x, split = "\\.")[[1]][1])
+      }
 
-      regionNames <- summarySpaceData()$data$locatie
-      titleText <- paste(
-        if (type != "dash" && species() != "Wolf") {
-          "Gerapporteerd"
-        } else if (species() == "Wolf") {
-          "Bevestigd"
-        },
-        paste0(
+      availableGroups
+    })
+
+    r_variable_with_unit <- reactive({
+      paste(paste0(
           if (type == "schade") {
             "aantal schadegevallen"
           } else if (!is.null(countVariable)) {
@@ -876,31 +887,35 @@ mapFlandersServer <- function(
           }
         ),
         "in",
-        year()[1]
+        year()[1])
+    })
+
+    # Define text to be shown in the pop-ups
+    textPopup <- reactive({
+      if (type %in% c("wbe", "empty")) {
+        return(NULL)
+      }
+
+      unit <- unit()
+
+      validate(need(summarySpaceData()$data, "Geen data beschikbaar"))
+
+      regionNames <- summarySpaceData()$data$locatie
+      titleText <- paste(
+        if (type != "dash" && species() != "Wolf") {
+          "Gerapporteerd"
+        } else if (species() == "Wolf") {
+          "Bevestigd"
+        },
+        r_variable_with_unit()
       )
 
       tmpData <- summarySpaceData()$data
       tmpData[is.na(tmpData)] <- 0
 
       contentText <- if (!is.null(bronMap())) {
-        if (is.null(input$groupVariable)) {
-          availableGroups <- bronMap()[bronMap() %in% colnames(summarySpaceData()$data)]
-          names(availableGroups) <- sapply(availableGroups, function(x) strsplit(x, split = "\\.")[[1]][1])
-        } else {
-          availableGroups <- unique(geoData()[[input$groupVariable]])
-          availableGroups <- as.character(availableGroups[availableGroups %in% colnames(summarySpaceData()$data)])
-          if (input$groupVariable == "dataSource") {
-            availableGroups <- availableGroups[availableGroups %in% bronMap()]
-          }
-        }
 
-        if (!is.null(input$groupVariable) && input$groupVariable == "schadeCode") {
-          metaSchade <- unlist(loadMetaSchade()$codes)
-          availableGroups <- metaSchade[metaSchade %in% availableGroups]
-          names(availableGroups) <- sapply(names(availableGroups), function(x) strsplit(x, split = "\\.")[[1]][2])
-        } else {
-          names(availableGroups) <- sapply(availableGroups, function(x) strsplit(x, split = "\\.")[[1]][1])
-        }
+        availableGroups <- r_variable_groups()
 
         if (length(availableGroups) > 1) {
           apply(
@@ -1127,7 +1142,7 @@ mapFlandersServer <- function(
     observeEvent(c(selectedPolygons(), spacePlot()), {
       if (length(selectedPolygons()) > 0) {
         leafletProxy("spacePlot", data = spatialData()) %>%
-
+        
           clearGroup(group = "regionLines") %>%
 
           addPolylines(data = selectedPolygons(), color = "gray", weight = 5, group = "regionLines")
@@ -1268,12 +1283,35 @@ mapFlandersServer <- function(
       }
     )
 
-    output$stats <- DT::renderDT({
+    output$stats <- renderUI({
       req(summarySpaceData()$data)
 
-      browser()
+      data <- summarySpaceData()$data
+      # rownames(data) <- data$locatie
 
-      DT::datatable(summarySpaceData()$data)
+      availableGroups <- r_variable_groups()
+
+      cols_to_select <- c(
+        "locatie",
+        availableGroups
+      )
+
+      unit <- unit()
+
+      colnames <- c(
+        "Locatie",
+        names(availableGroups)
+      )
+
+      rows_to_select <- intersect(results$region_value, data$locatie)
+      data_to_display <- data[data$locatie %in% rows_to_select, cols_to_select]
+
+      tagList(
+        tags$div(
+          DT::renderDataTable(data_to_display, rownames = FALSE, colnames = colnames, options = list(dom = 't', pageLength = -1)),
+          style = "margin-top:20px;"
+        )
+      )
     })
 
     output$downloadData <- downloadHandler(
@@ -1609,7 +1647,7 @@ mapFlandersUI <- function(
           uiOutput(ns("mapTitle")),
           uiOutput(ns("spacePlotMessage")),
           withSpinner(leafletOutput(ns("spacePlot"))),
-          tags$div(align = "center", DT::dataTableOutput(ns("stats"))),
+          if (type == "schade") uiOutput(ns("stats")),
           tags$br(),
           downloadButton(ns("download"), label = "Download figuur", class = "downloadButton"),
           downloadButton(ns("downloadData"), label = "Download data", class = "downloadButton")

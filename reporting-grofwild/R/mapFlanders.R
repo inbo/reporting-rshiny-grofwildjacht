@@ -874,7 +874,8 @@ mapFlandersServer <- function(
     })
 
     r_variable_with_unit <- reactive({
-      paste(paste0(
+      paste(
+        paste0(
           if (type == "schade") {
             "aantal schadegevallen"
           } else if (!is.null(countVariable)) {
@@ -887,7 +888,8 @@ mapFlandersServer <- function(
           }
         ),
         "in",
-        year()[1])
+        year()[1]
+      )
     })
 
     # Define text to be shown in the pop-ups
@@ -914,7 +916,6 @@ mapFlandersServer <- function(
       tmpData[is.na(tmpData)] <- 0
 
       contentText <- if (!is.null(bronMap())) {
-
         availableGroups <- r_variable_groups()
 
         if (length(availableGroups) > 1) {
@@ -1091,7 +1092,8 @@ mapFlandersServer <- function(
         # the region selection. This is not the cleanest way to do this, but it is cleaner than the previous way of
         # listening to the updates of this module in the parent module, and setting it there. This often caused race conditions
         # and was not clear in what values were now set.
-        if (type != "dash" && type != "wbe") { # verspreiding and private page does not need to update on click
+        if (type != "dash" && type != "wbe") {
+          # verspreiding and private page does not need to update on click
           updateSelectizeInput(preSelected()$session, inputId = "region", selected = results$selectedRegions)
         }
         last_spaceplot_click(event)
@@ -1142,7 +1144,7 @@ mapFlandersServer <- function(
     observeEvent(c(selectedPolygons(), spacePlot()), {
       if (length(selectedPolygons()) > 0) {
         leafletProxy("spacePlot", data = spatialData()) %>%
-        
+
           clearGroup(group = "regionLines") %>%
 
           addPolylines(data = selectedPolygons(), color = "gray", weight = 5, group = "regionLines")
@@ -1304,11 +1306,16 @@ mapFlandersServer <- function(
       )
 
       rows_to_select <- intersect(results$region_value, data$locatie)
-      data_to_display <- data[data$locatie %in% rows_to_select, cols_to_select]
+      data_to_display <- data[data$locatie %in% rows_to_select, cols_to_select, drop = FALSE]
 
       tagList(
         tags$div(
-          DT::renderDataTable(data_to_display, rownames = FALSE, colnames = colnames, options = list(dom = 't', pageLength = -1)),
+          DT::renderDataTable(
+            data_to_display,
+            rownames = FALSE,
+            colnames = colnames,
+            options = list(dom = 't', pageLength = -1)
+          ),
           style = "margin-top:20px;"
         )
       )

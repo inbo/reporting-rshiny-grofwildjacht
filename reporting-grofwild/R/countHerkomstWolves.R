@@ -36,7 +36,7 @@ countHerkomstWolves <- function(
   data <- data[data[[groupVariable]] != "AANVULLEN", ]
 
   plotData <- data |>
-    dplyr::filter(.data$year < lubridate::year(Sys.Date())) |>
+    dplyr::filter(.data$year <= lubridate::year(Sys.Date())) |>
     group_by(across(all_of(c("WolfID", groupVariable)))) |>
     summarise(year = min(year)) |>
     ungroup()

@@ -69,6 +69,7 @@ createSchadeSummaryData <- function(schadeData, timeRange, sourceIndicator = NUL
 #' @export
 createAfschotLocationsData <- function(data, accuracy = NULL, timeRange) {
   mapData <- data[, c(
+    "ID",
     "wildsoort",
     "season",
     "afschotjaar",
@@ -222,6 +223,9 @@ mapSchade <- function(
         if ("wildsoort" %in% colnames(schadeData)) {
           paste0("<li><strong> Wildsoort </strong>: ", schadeData$wildsoort)
         },
+        if ("ID" %in% colnames(schadeData)) {
+          paste0("<li><strong> Afschotlabel </strong>: ", schadeData$ID)
+        },
         if ("gemeente_afschot_locatie" %in% colnames(schadeData)) {
           paste0("<li><strong> Gemeente </strong>: ", schadeData$gemeente_afschot_locatie)
         },
@@ -232,7 +236,8 @@ mapSchade <- function(
           paste0("<li><strong> Seizoen </strong>: ", schadeData$season)
         },
         "</ul>"
-      )
+      ),
+      options = popupOptions(maxWidth = 400)
     )
   # Add black borders
   if (!is.null(regionLevel) & !is.null(allSpatialData[[regionLevel]])) {

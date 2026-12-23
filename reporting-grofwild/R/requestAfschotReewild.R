@@ -105,7 +105,7 @@ requestAfschotReewildServer <- function(
       )
 
       # Add year columns as editable for first 3 rows
-      for (col in year_cols) {
+      for (col in intersect(year_cols, colnames(data))) {
         col_defs[[col]] <- colDef(
           name = col,
           cell = function(value, index, col = col) {

@@ -38,8 +38,7 @@ countGeneticWolves <- function(
   # Select data
   data <- data |>
     dplyr::filter(!(.data$Leeftijdsklasse == "Pup/jaarling" & .data$Status == "Roedel")) |>
-    dplyr::filter(.data$year < lubridate::year(Sys.Date()))
-
+    dplyr::filter(.data$year <= lubridate::year(Sys.Date()))
   plotData <- data[data$year %in% jaartallen, c("year", groupVariable, "Leeftijdsklasse_roedel")]
   names(plotData) <- c("year", "group", "leeftijdsklasse")
 
@@ -107,14 +106,14 @@ countGeneticWolves <- function(
   color_levels <- ifelse(grepl("^Roedel", group_levels), "Roedel", group_levels) |> unique()
 
   colors <- replicateColors(values = color_levels)$colors
-  gradient_colors <- make_gradient(colors[["Roedel"]], 3, light_factor = 1.3, dark_factor = 0.7)
-
   # Ensure this specific required ordering of the Roedel labels
   desired_order <- c(
-    "Roedel (Voortplantend paar)",
+    "Roedel (Adult)",
     "Roedel (Welpen)",
     "Roedel (Jaarlingen)"
   )
+  gradient_colors <- make_gradient(colors[["Roedel"]], length(desired_order), light_factor = 1.3, dark_factor = 0.7)
+
   names(gradient_colors) <- desired_order
   colors <- c(colors, gradient_colors)
 

@@ -42,6 +42,7 @@ requestAfschotReewildServer <- function(
     table_data <- reactiveVal(NULL)
     updateTable <- reactiveVal(0)
     isClearing <- reactiveVal(FALSE)
+    orig_data <- reactiveVal(NULL)
 
     observe({
       data <- data()
@@ -62,6 +63,20 @@ requestAfschotReewildServer <- function(
         summarise(n = dplyr::n())
 
       req(nrow(df) > 0)
+
+      orig_data(df) # Set original data, before we add missing afschotjaren
+
+      # If any of the past years have no data, add 0 per type
+      missingyears <- setdiff(pastYears, unique(df$afschotjaar))
+      if (length(missingyears) > 0) {
+        types <- unique(df$type)
+        missing_data <- expand.grid(
+          type = unique(df$type),
+          afschotjaar = setdiff(pastYears, unique(df$afschotjaar)),
+          n = 0
+        )
+        df <- rbind(df, missing_data)
+      }
 
       if (!startsWith(id, "wbe")) {
         # Leave input values empty for public page
@@ -91,6 +106,10 @@ requestAfschotReewildServer <- function(
       table_data(fullTable)
     })
 
+    sufficientData <- reactive({
+      length(setdiff(pastYears, unique(orig_data()$afschotjaar))) == 0
+    })
+
     # Create editable table
     output$aanvraagAfschotTable <- renderReactable({
       data <- table_data()
@@ -105,7 +124,7 @@ requestAfschotReewildServer <- function(
       )
 
       # Add year columns as editable for first 3 rows
-      for (col in intersect(year_cols, colnames(data))) {
+      for (col in year_cols) {
         col_defs[[col]] <- colDef(
           name = col,
           cell = function(value, index, col = col) {
@@ -414,6 +433,8 @@ requestAfschotReewildServer <- function(
       req(isolate(table_data()))
       req(nrow(isolate(table_data())) > 0)
 
+      validate(need(sufficientData(), "Onvoldoende data om een afschotaanvraag te berekenen."))
+
       totalRee <- isolate(table_data()$gemiddeld[table_data()$type == "Totaal"][[1]])
       calcFactor <- if (totalRee > 100) {
         1.15
@@ -426,8 +447,6 @@ requestAfschotReewildServer <- function(
       }
 
       tagList(
-        h3("Resultaat"),
-
         fixedRow(
           column(
             6,
@@ -520,6 +539,18 @@ requestAfschotReewildUI <- function(id, uiText, doHide = TRUE, context = strspli
         fixedRow(
           column(12, uiOutput(ns("aanvraagAfschot")))
         ),
+        if (startsWith(id, "wbe")) {
+          column(
+            2,
+            downloadButton(
+              ns("export"),
+              "Exporteer data",
+              width = "100%",
+              icon = tags$i(class = "fa fa-download", style = "color:white;"),
+              style = "color: #fff; background-color: steelblue; margin-top: 25px;"
+            )
+          )
+        },
         if (!startsWith(id, "wbe")) {
           fixedRow(
             column(
@@ -566,6 +597,7 @@ requestAfschotReewildUI <- function(id, uiText, doHide = TRUE, context = strspli
           )
         },
         fixedRow(
+          column(12, h3("Resultaat")),
           column(12, uiOutput(ns("resultaatAanvraag")))
         )
       )
